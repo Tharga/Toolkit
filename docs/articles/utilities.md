@@ -61,6 +61,23 @@ someDate.ToDurationString(new DurationOptions
 TimeSpan.FromMinutes(45).ToTimeSpanString();   // "45 minutes"
 ```
 
+### Display time zone
+
+`ToLocalDateString`, `ToLocalTimeString` and `ToLocalDateTimeString` show the time in `DisplayTimeZone.Current`. It defaults to the server's own zone, so they behave like `ToLocalTime()` until a host sets it.
+
+A host that runs in UTC, for example on Azure App Service, sets it once at startup so its users see their own clock:
+
+```csharp
+DisplayTimeZone.Current = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+
+new DateTime(2026, 11, 17, 13, 0, 0, DateTimeKind.Utc).ToLocalTimeString("HH:mm");   // "14:00"
+someUtcValue.ToDisplayTime();   // the DateTime itself, converted to the display zone
+DisplayTimeZone.Today;          // today's date in the display zone, for day boundaries
+DisplayTimeZone.Now;            // instead of DateTime.Now in views
+```
+
+Only what is shown is converted: do not change the server's time zone instead, because stored values and the server's clock depend on it. A value of kind `Unspecified` is read as UTC, the same as `ToLocalTime()` reads it. Relative times (`ToDurationString`) compare in UTC and are not affected.
+
 ## Enumerable
 
 ```csharp
