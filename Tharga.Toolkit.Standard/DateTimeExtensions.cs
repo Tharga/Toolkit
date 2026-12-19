@@ -8,46 +8,64 @@ namespace Tharga.Toolkit
     /// </summary>
     public static class DateTimeExtensions
     {
-        /// <summary>Formats a nullable DateTime as a local date string.</summary>
+        /// <summary>
+        /// Converts to the <see cref="DisplayTimeZone"/>. A value of kind <see cref="DateTimeKind.Utc"/> or
+        /// <see cref="DateTimeKind.Unspecified"/> is read as UTC, the same as <see cref="DateTime.ToLocalTime"/> does.
+        /// </summary>
+        public static DateTime ToDisplayTime(this DateTime item)
+        {
+            var zone = DisplayTimeZone.Current;
+            return item.Kind == DateTimeKind.Local
+                ? TimeZoneInfo.ConvertTime(item, zone)
+                : TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item, DateTimeKind.Utc), zone);
+        }
+
+        /// <summary>Converts to the <see cref="DisplayTimeZone"/>; <c>null</c> stays <c>null</c>.</summary>
+        public static DateTime? ToDisplayTime(this DateTime? item)
+        {
+            return item?.ToDisplayTime();
+        }
+
+        /// <summary>Formats a nullable DateTime, in the <see cref="DisplayTimeZone"/>, as a local date string.</summary>
         public static string ToLocalDateString(this DateTime? item, string format = "yyyy-MM-dd")
         {
             if (item == null) return string.Empty;
-            return item.Value.ToLocalTime().ToString(format);
+            return item.Value.ToDisplayTime().ToString(format);
         }
 
-        /// <summary>Formats a DateTime as a local date string.</summary>
+        /// <summary>Formats a DateTime, in the <see cref="DisplayTimeZone"/>, as a local date string.</summary>
         public static string ToLocalDateString(this DateTime item, string format = "yyyy-MM-dd")
         {
-            return item.ToLocalTime().ToString(format);
+            return item.ToDisplayTime().ToString(format);
         }
 
-        /// <summary>Formats a nullable DateTime as a local time string.</summary>
+        /// <summary>Formats a nullable DateTime, in the <see cref="DisplayTimeZone"/>, as a local time string.</summary>
         public static string ToLocalTimeString(this DateTime? item, string format = "HH:mm:ss")
         {
             if (item == null) return string.Empty;
-            return item.Value.ToLocalTime().ToString(format);
+            return item.Value.ToDisplayTime().ToString(format);
         }
 
-        /// <summary>Formats a DateTime as a local time string.</summary>
+        /// <summary>Formats a DateTime, in the <see cref="DisplayTimeZone"/>, as a local time string.</summary>
         public static string ToLocalTimeString(this DateTime item, string format = "HH:mm:ss")
         {
-            return item.ToLocalTime().ToString(format);
+            return item.ToDisplayTime().ToString(format);
         }
 
-        /// <summary>Formats a nullable DateTime as a local date and time string.</summary>
+        /// <summary>Formats a nullable DateTime, in the <see cref="DisplayTimeZone"/>, as a local date and time string.</summary>
         public static string ToLocalDateTimeString(this DateTime? item, string format = "yyyy-MM-dd HH:mm:ss")
         {
             if (item == null) return string.Empty;
-            return item.Value.ToLocalTime().ToString(format);
+            return item.Value.ToDisplayTime().ToString(format);
         }
 
-        /// <summary>Formats a DateTime as a local date and time string.</summary>
+        /// <summary>Formats a DateTime, in the <see cref="DisplayTimeZone"/>, as a local date and time string.</summary>
         public static string ToLocalDateTimeString(this DateTime item, string format = "yyyy-MM-dd HH:mm:ss")
         {
-            return item.ToLocalTime().ToString(format);
+            return item.ToDisplayTime().ToString(format);
         }
 
-        /// <summary>Formats a nullable DateTime as a localized relative duration string (e.g. "2 hours ago").</summary>
+        /// <summary>Formats a nullable DateTime, in the <see cref="DisplayTimeZone"/>, as a localized relative duration string (e.g. "2 hours ago").</summary>
         public static string ToLocalDurationString(this DateTime? item, DurationOptions options = null)
         {
             if (item == null) return string.Empty;

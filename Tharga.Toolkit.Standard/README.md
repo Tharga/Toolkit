@@ -63,9 +63,13 @@ Since 1.18, two `DateTime` values are compared exactly: a difference below one s
 ### DateTime Extensions
 
 ```csharp
-// Local formatting
+// Local formatting, in DisplayTimeZone.Current (the server's zone unless the host sets another)
 var dateStr = DateTime.UtcNow.ToLocalDateString();       // "2024-01-15"
 var timeStr = DateTime.UtcNow.ToLocalTimeString();       // "14:30:00"
+
+// A host running in UTC sets its users' zone once at startup
+DisplayTimeZone.Current = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+var today = DisplayTimeZone.Today;                        // today's date in the display zone
 
 // Duration strings (relative time)
 var ago = someDate.ToDurationString();                    // "3 hours ago"
